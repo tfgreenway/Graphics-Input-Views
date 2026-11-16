@@ -55,6 +55,12 @@ We do this by multiplying the speed by the delta time to keep it consistent as t
 
 Game objects and their components are defined in `game.yaml`. The `ComponentFactory` reads this configuration and creates the corresponding components when the game starts.
 
+## Demo Controls and Verification
+
+Use WASD to move! The camera follows you, which you can see as you move in a direction the enemy will seem to move away from you.
+Your camera is a box around you! You are always at the center of the camera, so whenever you move, stuff around you should move as well, such as moving away from the enemy!
+The enemy just moves back and fourth up and down, and you should see two squirrels, one being you the one you control, and one that is the enemy, the one moving back and fourth.
+
 ## Game Demo
 
 The screenshot below shows the game running with the player and enemy objects. I can move the player around and seem to move anywhere while the enemy stays in a single area moving independently.
