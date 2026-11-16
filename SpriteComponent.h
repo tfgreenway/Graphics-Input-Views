@@ -5,6 +5,7 @@
 #include <SDL2/SDL_image.h>
 #include <memory>
 #include "Textures.h"
+#include "Engine.h"
 
 class SpriteComponent : public Component {
 public:
@@ -20,7 +21,13 @@ public:
     void draw() override {
         auto body = parent().get<BodyComponent>();
         if (body) {
-            SDL_Rect dst = { static_cast<int>(body->x()), static_cast<int>(body->y()), 64, 64 };
+            View& view = Engine::getView();
+            SDL_Rect dst = {
+                static_cast<int>(body->x() - view.x() + Engine::width / 2),
+                static_cast<int>(body->y() - view.y() + Engine::height / 2),
+                64,
+                64
+            };
             SDL_RenderCopy(Engine::getRenderer(), texture, nullptr, &dst);
         }
     }

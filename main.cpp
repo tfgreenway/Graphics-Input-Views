@@ -7,6 +7,7 @@
 #include "ControllerComponent.h"
 #include "BobComponent.h"
 #include "ComponentFactory.h"
+#include "AssetManager.h"
 
 int main(int argc, char* argv[]) {
     // Initialize the engine
@@ -19,8 +20,9 @@ int main(int argc, char* argv[]) {
     factory.registerDefaults();
 
     // Load textures into the texture manager
-    Textures::load("hero", "squirrel.png", renderer);
-    Textures::load("enemy", "squirrel.png", renderer);
+    if (!AssetManager::loadAssets("assets.json", renderer)) {
+        return -1;
+    }
 
     auto gameObjects = factory.loadLevel("game.yaml");
 

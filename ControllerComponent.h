@@ -18,19 +18,19 @@ public:
 		body->vy() = 0;
 
 		if (Input::isKeyDown(SDLK_w)) {
-			body->vy() = -3;
+			body->vy() = -180;
 		}
 
 		if (Input::isKeyDown(SDLK_s)) {
-			body->vy() = 3;
+			body->vy() = 180;
 		}
 
 		if (Input::isKeyDown(SDLK_a)) {
-			body->vx() = -3;
+			body->vx() = -180;
 		}
 
 		if (Input::isKeyDown(SDLK_d)) {
-			body->vx() = 3;
+			body->vx() = 180;
 		}
 	}
 

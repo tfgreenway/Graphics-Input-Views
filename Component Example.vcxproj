@@ -70,6 +70,9 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -133,12 +136,14 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AssetManager.cpp" />
     <ClCompile Include="Engine.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Textures.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AssetManager.h" />
     <ClInclude Include="BobComponent.h" />
     <ClInclude Include="BodyComponent.h" />
     <ClInclude Include="Component.h" />
@@ -150,6 +155,8 @@
     <ClInclude Include="SlideComponent.h" />
     <ClInclude Include="SpriteComponent.h" />
     <ClInclude Include="Textures.h" />
+    <ClInclude Include="Time.h" />
+    <ClInclude Include="View.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="squirrel.png">
@@ -157,6 +164,7 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
+    <None Include="assets.json" />
     <None Include="game.yaml" />
     <None Include="README.md" />
     <None Include="vcpkg.json" />

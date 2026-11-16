@@ -4,14 +4,19 @@
 #include <memory>  // For std::unique_ptr
 #include "Input.h"
 #include "GameObject.h"
+#include "View.h"
+#include "ControllerComponent.h"
 
 class Engine {
 public:
     static int width;
+    static int height;
+    static const int TARGET_FPS = 60;
 
     // Initialize the Engine (static)
     static bool init(const char* title, int width, int height) {
         Engine::width = width;
+        Engine::height = height;
         if (SDL_Init(SDL_INIT_VIDEO) < 0) {
             SDL_Log("Failed to initialize SDL: %s", SDL_GetError());
             return false;
@@ -49,7 +54,17 @@ public:
         for (auto& gameObject : gameObjects) {
             gameObject->update();  // Update each GameObject
         }
+        for (auto& gameObject : gameObjects) {
+            if (gameObject->get<ControllerComponent>()) {
+                BodyComponent* body = gameObject->get<BodyComponent>();
+                if (body) {
+                    view.setCenter(body->x(), body->y());
+                }
+                break;
+            }
+        }
     }
+
 
     // Render all game objects (static)
     static void render() {
@@ -86,11 +101,23 @@ public:
 
     // Run the engine (static)
     static void run() {
+        Uint64 lastFrame = SDL_GetPerformanceCounter();
+        const double targetFrameTime = 1000.0 / TARGET_FPS;
         while (isRunning) {
+            Uint64 currentFrame = SDL_GetPerformanceCounter();
+            Time::deltaTime = (currentFrame - lastFrame) / static_cast<double>(SDL_GetPerformanceFrequency());
+            lastFrame = currentFrame;
+            Uint64 frameStart = SDL_GetPerformanceCounter();
+
             handleEvents();
             update();
             render();
-            SDL_Delay(16);
+            Uint64 frameEnd = SDL_GetPerformanceCounter();
+            double frameDuration = (frameEnd - frameStart) * 1000.0 /
+            SDL_GetPerformanceFrequency();
+            if (frameDuration < targetFrameTime) {
+                SDL_Delay(static_cast<Uint32>(targetFrameTime - frameDuration));
+            }
         }
 
         clean();
@@ -100,9 +127,14 @@ public:
         return renderer;
     }
 
+    static View& getView() {
+        return view;
+    }
+
 private:
     static bool isRunning;                               // Engine running state (static)
     static SDL_Window* window;                           // SDL window (static)
     static SDL_Renderer* renderer;                       // SDL renderer (static)
     static std::vector<std::unique_ptr<GameObject>> gameObjects;  // Track game objects
+    static View view;
 };

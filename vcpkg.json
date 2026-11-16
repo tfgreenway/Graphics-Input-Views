@@ -1,7 +1,9 @@
 {
   "name": "component-example",
   "version-string": "1.0.0",
+  "builtin-baseline": "e54ef0fcc9a82033a61e51002552a910a5d57282",
   "dependencies": [
-    "yaml-cpp"
+    "yaml-cpp",
+    "nlohmann-json"
   ]
 }

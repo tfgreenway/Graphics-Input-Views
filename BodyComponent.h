@@ -1,5 +1,6 @@
 #pragma once
 #include "Component.h"
+#include "Time.h"
 
 class BodyComponent : public Component {
 public:
@@ -17,8 +18,8 @@ public:
         this->parent();
     }
     void update () override {
-		_x += _vx;
-		_y += _vy;
+		_x += _vx * Time::deltaTime;
+		_y += _vy * Time::deltaTime;
     }
 
 
