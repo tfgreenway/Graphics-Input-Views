@@ -4,6 +4,14 @@
   "builtin-baseline": "e54ef0fcc9a82033a61e51002552a910a5d57282",
   "dependencies": [
     "yaml-cpp",
-    "nlohmann-json"
+    "nlohmann-json",
+    "box2d"
+  ],
+  "overrides": [
+    {
+      "name": "box2d",
+      "version": "2.4.1",
+      "port-version": 3
+    }
   ]
 }
