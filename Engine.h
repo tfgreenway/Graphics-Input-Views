@@ -6,6 +6,8 @@
 #include "GameObject.h"
 #include "View.h"
 #include "ControllerComponent.h"
+#include "Time.h"
+#include "Physics.h"
 
 class Engine {
 public:
@@ -45,12 +47,47 @@ public:
             if (event.type == SDL_QUIT) {
                 isRunning = false;
             }
-            Input::processEvent(event);  // Call static Input method
+
+            if (event.type == SDL_KEYDOWN && !event.key.repeat) {
+                if (event.key.keysym.sym == SDLK_f) {
+                    spawnRequested = true;
+                }
+                if (event.key.keysym.sym == SDLK_g) {
+                    removeRequested = true;
+                }
+            }
+
+            Input::processEvent(event);
         }
     }
 
     // Update all game objects (static)
     static void update() {
+
+        if (spawnRequested) {
+            spawnBox();
+            spawnRequested = false;
+        }
+
+        if (removeRequested) {
+            removeBox();
+            removeRequested = false;
+        }
+
+        physics.update(static_cast<float>(Time::deltaTime));
+
+        for (auto& gameObject : gameObjects) {
+            b2Body* physicsBody = gameObject->getPhysicsBody();
+        if (physicsBody) {
+                b2Vec2 position = physicsBody->GetPosition();
+                BodyComponent* body = gameObject->get<BodyComponent>();
+                if (body) {
+                    body->x() = Physics::toPixels(position.x);
+                    body->y() = Physics::toPixels(position.y);
+                }
+            }
+        }
+
         for (auto& gameObject : gameObjects) {
             gameObject->update();  // Update each GameObject
         }
@@ -71,12 +108,38 @@ public:
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
 
+        // Temporary visible physics wall
+        SDL_Rect wallRect = {
+            static_cast<int>(480 - view.x() + width / 2),
+            static_cast<int>(150 - view.y() + height / 2),
+            40,
+            300
+        };
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        SDL_RenderFillRect(renderer, &wallRect);
+
         for (auto& gameObject : gameObjects) {
-            gameObject->draw();  // Draw each GameObject
+            gameObject->draw();
+        }
+
+        SDL_SetRenderDrawColor(renderer, 0, 200, 0, 255);
+
+        for (b2Body* body : spawnedBodies) {
+            b2Vec2 position = body->GetPosition();
+
+            SDL_Rect boxRect = {
+                static_cast<int>(Physics::toPixels(position.x) - view.x() + width / 2 - 16),
+                static_cast<int>(Physics::toPixels(position.y) - view.y() + height / 2 - 16),
+                32,
+                32
+            };
+
+            SDL_RenderFillRect(renderer, &boxRect);
         }
 
         SDL_RenderPresent(renderer);
     }
+
 
     // Clean up SDL resources (static)
     static void clean() {
@@ -97,6 +160,37 @@ public:
     // Add a GameObject to the engine (static)
     static void addGameObject(std::unique_ptr<GameObject> gameObject) {
         gameObjects.push_back(std::move(gameObject));  // Add the game object to the list
+    }
+
+    //BOX SPAWNERRRR RAGHHH
+    static void spawnBox() {
+        auto object = std::make_unique<GameObject>();
+
+        object->add<BodyComponent>(400, 100);
+
+        object->createPhysicsBody(
+            physics,
+            b2_dynamicBody,
+            400, 100,
+            32, 32,
+            1.0f
+        );
+
+        spawnedBodies.push_back(object->getPhysicsBody());
+        spawnedObjects.push_back(std::move(object));
+    }
+
+    //This removes it bro
+
+    static void removeBox() {
+        if (spawnedBodies.empty()) {
+            return;
+        }
+
+        physics.destroyBody(spawnedBodies.back());
+
+        spawnedBodies.pop_back();
+        spawnedObjects.pop_back();
     }
 
     // Run the engine (static)
@@ -127,6 +221,10 @@ public:
         return renderer;
     }
 
+    static Physics& getPhysics() {
+        return physics;
+    }
+
     static View& getView() {
         return view;
     }
@@ -137,4 +235,9 @@ private:
     static SDL_Renderer* renderer;                       // SDL renderer (static)
     static std::vector<std::unique_ptr<GameObject>> gameObjects;  // Track game objects
     static View view;
+    static Physics physics;
+    static bool spawnRequested;
+    static bool removeRequested;
+    static std::vector<std::unique_ptr<GameObject>> spawnedObjects;
+    static std::vector<b2Body*> spawnedBodies;
 };

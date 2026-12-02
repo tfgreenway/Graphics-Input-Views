@@ -21,22 +21,31 @@ public:
     
     void update() override {
         auto body = parent().get<BodyComponent>();
+		if (!body) return;
         //body->x()+=100*Engine::deltatime;
         if (body->x() > rightx) {
             goingRight = false;
-            body->x() = rightx;
         }
         if (body->x() < leftx) {
             goingRight = true;
-            body->x() = leftx;
         }
 
 
         if (goingRight) {
-            body->x() += speed;
+            body->vx() = speed;
         }
         else {
-            body->x() -= speed;
+            body->vx() = -speed;
+        }
+
+        b2Body* physicsBody = parent().getPhysicsBody();
+        if (physicsBody) {
+            physicsBody->SetLinearVelocity(
+                b2Vec2(
+                    Physics::toMeters(body->vx()),
+                    physicsBody->GetLinearVelocity().y
+                )
+            );
         }
     }
 

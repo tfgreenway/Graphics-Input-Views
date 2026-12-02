@@ -2,6 +2,7 @@
 
 #include "Component.h"
 #include "BodyComponent.h"
+#include "Physics.h"
 
 class BobComponent : public Component {
 public:
@@ -14,19 +15,28 @@ public:
 
         if (body->y() >= bottomY) {
             goingDown = false;
-            body->y() = bottomY;
         }
 
         if (body->y() <= topY) {
             goingDown = true;
-            body->y() = topY;
         }
 
         if (goingDown) {
-            body->y() += speed;
+            body->vy() = speed;
         }
         else {
-            body->y() -= speed;
+            body->vy() = -speed;
+        }
+
+        b2Body* physicsBody = parent().getPhysicsBody();
+
+        if (physicsBody) {
+            physicsBody->SetLinearVelocity(
+                b2Vec2(
+                    physicsBody->GetLinearVelocity().x,
+                    Physics::toMeters(body->vy())
+                )
+            );
         }
     }
 
